@@ -1,0 +1,29 @@
+---
+flask_home: /opt/flask
+flask_port: 5000
+server_name: devops.myapp.com
+
+db_name: myapp
+db_user: flask
+db_host: "{{ hostvars[groups['db'][0]].ansible_host }}"
+redis_port: 6379
+
+# Secrets are generated on the first run and kept in ../.secrets (git-ignored).
+secrets_dir: "{{ playbook_dir }}/../.secrets"
+db_password: "{{ lookup('password', secrets_dir ~ '/db_password length=32 chars=ascii_letters,digits') }}"
+flask_secret_key: "{{ lookup('password', secrets_dir ~ '/flask_secret_key length=32 chars=ascii_letters,digits') }}"
+
+# Environment read by config.py. Override any option by adding it to
+# flask_env_extra (here, in group_vars/app.yml or with -e), for example:
+#   flask_env_extra: { LISTENING_PORT: "8000" }
+flask_env:
+  SECRET_KEY: "{{ flask_secret_key }}"
+  MYSQL_DB_USER: "{{ db_user }}"
+  DB_PASSWORD: "{{ db_password }}"
+  DB_HOST: "{{ db_host }}"
+  DB_NAME: "{{ db_name }}"
+  REDIS_HOST: "{{ db_host }}"
+  REDIS_PORT: "{{ redis_port }}"
+  LISTENING_HOST: "{{ ansible_host }}"
+  LISTENING_PORT: "{{ flask_port }}"
+flask_env_extra: {}

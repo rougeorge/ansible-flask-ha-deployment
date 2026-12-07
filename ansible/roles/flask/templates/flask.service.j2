@@ -1,0 +1,24 @@
+# Managed by Ansible
+[Unit]
+Description=Flask application (Gunicorn)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User={{ flask_user }}
+Group={{ flask_user }}
+WorkingDirectory={{ flask_home }}
+EnvironmentFile=/etc/flask/flask.env
+ExecStart={{ flask_home }}/venv/bin/gunicorn --workers {{ flask_workers }} \
+    --bind ${LISTENING_HOST}:${LISTENING_PORT} --capture-output \
+    --access-logfile {{ flask_log }} --error-logfile {{ flask_log }} app:app
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths={{ flask_home }}/log
+
+[Install]
+WantedBy=multi-user.target

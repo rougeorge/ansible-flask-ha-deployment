@@ -1,0 +1,57 @@
+---
+- name: Generate secrets (first run only)
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Create secret files
+      ansible.builtin.set_fact:
+        secret_ready: "{{ lookup('password', secrets_dir ~ '/' ~ item ~ ' length=32 chars=ascii_letters,digits') | length > 0 }}"
+      loop: [db_password, flask_secret_key]
+      no_log: true
+
+- name: Database tier (MySQL and Redis)
+  hosts: db
+  become: true
+  roles: [database]
+
+- name: Application tier
+  hosts: app
+  become: true
+  roles: [flask]
+
+- name: Load balancer
+  hosts: lb
+  become: true
+  roles: [nginx]
+
+- name: Verify the deployment
+  hosts: lb
+  gather_facts: false
+  tasks:
+    - name: Request the home page six times through the load balancer
+      ansible.builtin.uri:
+        url: http://127.0.0.1/
+        return_content: true
+      loop: "{{ range(6) | list }}"
+      register: pages
+
+    - name: Check round-robin reaches all three app servers
+      ansible.builtin.assert:
+        that: >-
+          pages.results | map(attribute='content')
+          | map('regex_search', '(?<=This is )[^ ]+')
+          | unique | length == groups['app'] | length
+        success_msg: Requests were served by every app server.
+
+    - name: List registered users
+      ansible.builtin.uri:
+        url: http://127.0.0.1/users
+        return_content: true
+      register: users
+
+    - name: Show result
+      ansible.builtin.debug:
+        msg:
+          - "Last page: {{ pages.results[-1].content | trim }}"
+          - "Users: {{ users.content | trim }}"

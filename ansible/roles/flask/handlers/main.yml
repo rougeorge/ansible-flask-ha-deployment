@@ -1,0 +1,6 @@
+---
+- name: Restart flask
+  ansible.builtin.systemd:
+    name: flask
+    state: restarted
+    daemon_reload: true

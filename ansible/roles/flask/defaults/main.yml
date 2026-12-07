@@ -1,0 +1,6 @@
+---
+# Each node runs as its own user because /add_user stores the OS user name,
+# and that column is unique.
+flask_user: "flask-{{ inventory_hostname }}"
+flask_workers: 2
+flask_log: "{{ flask_home }}/log/application.log"

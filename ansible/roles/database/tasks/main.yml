@@ -1,0 +1,60 @@
+---
+# MariaDB is a drop-in MySQL replacement: same protocol, same PyMySQL driver,
+# same Ansible modules.
+- name: Install MariaDB and Redis
+  ansible.builtin.apt:
+    name: [mariadb-server, python3-pymysql, redis-server]
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Make MariaDB listen on the private address
+  ansible.builtin.copy:
+    dest: /etc/mysql/mariadb.conf.d/99-flask.cnf
+    content: |
+      # Managed by Ansible
+      [mysqld]
+      bind-address = {{ ansible_host }}
+    mode: "0644"
+  notify: Restart mariadb
+
+# app.py cannot send a Redis password, so Redis is reachable only on the
+# private network and holds nothing but hit counters.
+- name: Make Redis listen on the private address
+  ansible.builtin.lineinfile:
+    path: /etc/redis/redis.conf
+    regexp: '^bind '
+    line: "bind 127.0.0.1 {{ ansible_host }}"
+  notify: Restart redis
+
+- name: Allow remote Redis clients
+  ansible.builtin.lineinfile:
+    path: /etc/redis/redis.conf
+    regexp: '^protected-mode '
+    line: protected-mode no
+  notify: Restart redis
+
+- name: Apply configuration now
+  ansible.builtin.meta: flush_handlers
+
+- name: Ensure services are running
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop: [mariadb, redis-server]
+
+- name: Create the application database
+  community.mysql.mysql_db:
+    name: "{{ db_name }}"
+    encoding: utf8mb4
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+
+- name: Create a limited database user per app server
+  community.mysql.mysql_user:
+    name: "{{ db_user }}"
+    host: "{{ hostvars[item].ansible_host }}"
+    password: "{{ db_password }}"
+    priv: "{{ db_name }}.*:SELECT,INSERT,CREATE"
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+  loop: "{{ groups['app'] }}"
+  no_log: true

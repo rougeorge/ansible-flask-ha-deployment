@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Managed by Ansible. Calls this node's own /add_user until it answers.
+# The app replies "User already exists." on later boots, which is fine.
+set -u
+url="http://${LISTENING_HOST}:${LISTENING_PORT}/add_user"
+for _ in $(seq 1 30); do
+  if reply=$(curl -fsS --max-time 5 "$url"); then
+    echo "add_user: $reply"
+    exit 0
+  fi
+  sleep 2
+done
+echo "add_user failed: $url" >&2
+exit 1

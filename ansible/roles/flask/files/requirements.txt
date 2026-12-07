@@ -1,0 +1,14 @@
+# Pinned: the app needs marshmallow 2 (result.data), SQLAlchemy 1.x
+# (engine.execute) and Flask-SQLAlchemy 2 (no app context).
+Flask==2.2.5
+Werkzeug==2.2.3
+Flask-SQLAlchemy==2.5.1
+SQLAlchemy==1.4.54
+flask-marshmallow==0.14.0
+marshmallow==2.21.0
+PyMySQL==1.1.1
+cryptography==43.0.1   # MySQL 8 password authentication
+redis==5.0.8
+gunicorn==23.0.0
+# distutils was removed in Python 3.12; flask-marshmallow 0.14 still imports it
+setuptools==75.8.0

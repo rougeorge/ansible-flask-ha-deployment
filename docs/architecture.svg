@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <rect width="760" height="460" fill="#ffffff"/>
+  <text x="380" y="28" text-anchor="middle" font-size="18" font-weight="bold">Flask deployment topology (network 192.168.33.0/24)</text>
+
+  <rect x="290" y="48" width="180" height="40" rx="6" fill="#eef2f7" stroke="#34495e"/>
+  <text x="380" y="73" text-anchor="middle">Client (curl / browser)</text>
+  <line x1="380" y1="88" x2="380" y2="128" stroke="#34495e" stroke-width="2"/>
+  <text x="390" y="112">HTTP :80  (devops.myapp.com)</text>
+
+  <rect x="260" y="128" width="240" height="64" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="380" y="152" text-anchor="middle" font-weight="bold">lb1  192.168.33.10</text>
+  <text x="380" y="173" text-anchor="middle">Nginx, round-robin</text>
+
+  <line x1="380" y1="192" x2="380" y2="212" stroke="#34495e" stroke-width="2"/>
+  <line x1="110" y1="212" x2="650" y2="212" stroke="#34495e" stroke-width="2"/>
+  <line x1="110" y1="212" x2="110" y2="240" stroke="#34495e" stroke-width="2"/>
+  <line x1="380" y1="212" x2="380" y2="240" stroke="#34495e" stroke-width="2"/>
+  <line x1="650" y1="212" x2="650" y2="240" stroke="#34495e" stroke-width="2"/>
+  <text x="385" y="232">:5000</text>
+
+  <g fill="#dcfce7" stroke="#15803d">
+    <rect x="20" y="240" width="180" height="76" rx="6"/>
+    <rect x="290" y="240" width="180" height="76" rx="6"/>
+    <rect x="560" y="240" width="180" height="76" rx="6"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="110" y="264" font-weight="bold">app1  192.168.33.11</text>
+    <text x="110" y="284">Gunicorn + Flask</text>
+    <text x="110" y="302" font-size="12">/opt/flask, unprivileged user</text>
+    <text x="380" y="264" font-weight="bold">app2  192.168.33.12</text>
+    <text x="380" y="284">Gunicorn + Flask</text>
+    <text x="380" y="302" font-size="12">/opt/flask, unprivileged user</text>
+    <text x="650" y="264" font-weight="bold">app3  192.168.33.13</text>
+    <text x="650" y="284">Gunicorn + Flask</text>
+    <text x="650" y="302" font-size="12">/opt/flask, unprivileged user</text>
+  </g>
+
+  <line x1="110" y1="316" x2="110" y2="344" stroke="#34495e" stroke-width="2"/>
+  <line x1="380" y1="316" x2="380" y2="344" stroke="#34495e" stroke-width="2"/>
+  <line x1="650" y1="316" x2="650" y2="344" stroke="#34495e" stroke-width="2"/>
+  <line x1="110" y1="344" x2="650" y2="344" stroke="#34495e" stroke-width="2"/>
+  <line x1="380" y1="344" x2="380" y2="364" stroke="#34495e" stroke-width="2"/>
+  <text x="392" y="360">MySQL :3306   Redis :6379</text>
+
+  <rect x="260" y="364" width="240" height="64" rx="6" fill="#fef3c7" stroke="#b45309"/>
+  <text x="380" y="388" text-anchor="middle" font-weight="bold">db1  192.168.33.20</text>
+  <text x="380" y="409" text-anchor="middle">MySQL (myapp) and Redis</text>
+
+  <text x="20" y="448" font-size="12" fill="#555">Each app node calls its own /add_user at boot (flask-register.service). Logs: /opt/flask/log/application.log</text>
+</svg>

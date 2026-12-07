@@ -1,0 +1,15 @@
+# Managed by Ansible
+[Unit]
+Description=Register this node through /add_user
+After=flask.service
+Requires=flask.service
+PartOf=flask.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=/etc/flask/flask.env
+ExecStart=/usr/local/bin/flask-register
+
+[Install]
+WantedBy=multi-user.target

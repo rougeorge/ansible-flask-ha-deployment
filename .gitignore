@@ -1,0 +1,11 @@
+.ssh/
+.secrets/
+__pycache__/
+*.pyc
+*.zip
+.ssh/
+.secrets/
+*.retry
+__pycache__/
+*.pyc
+.DS_Store
