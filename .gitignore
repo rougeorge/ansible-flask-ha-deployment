@@ -1,12 +1,6 @@
-.ssh/
-.secrets/
-__pycache__/
-*.pyc
 *.zip
-.ssh/
-.secrets/
-*.retry
 __pycache__/
-*.pyc
+*.py[cod]
+.venv/
+venv/
 .DS_Store
-docs/QUESTIONS.md
